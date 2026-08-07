@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกข้อมูลการห้ามสูบบุหรี่</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        .form-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(217, 83, 79, 0.2);
+            width: 100%;
+            max-width: 420px;
+            border-top: 6px solid #d9534f;
+        }
+        .header { text-align: center; margin-bottom: 25px; }
+        .no-smoking-icon {
+            width: 64px; height: 64px; margin: 0 auto 10px;
+            background-color: #fbeed5; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 3px solid #d9534f;
+        }
+        .no-smoking-icon svg { width: 36px; height: 36px; fill: #d9534f; }
+        h2 { color: #d9534f; margin: 0; font-size: 22px; }
+        p.subtitle { color: #666; font-size: 13px; margin-top: 5px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; color: #444; font-weight: 600; font-size: 14px; }
+        input[type="date"], input[type="time"], select, textarea {
+            width: 100%; padding: 10px 12px; border: 1.5px solid #ccc;
+            border-radius: 8px; box-sizing: border-box; font-size: 14px;
+            font-family: inherit; transition: all 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; border-color: #d9534f; box-shadow: 0 0 6px rgba(217, 83, 79, 0.3); 
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        .other-issue-container {
+            display: none; background-color: #fff5f5; padding: 12px;
+            border-radius: 8px; border: 1px dashed #d9534f; margin-top: 10px;
+        }
+        button {
+            width: 100%; padding: 12px; background-color: #d9534f;
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 16px; font-weight: bold; margin-top: 10px; 
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover { background-color: #c9302c; }
+        button:active { transform: scale(0.99); }
+        button:disabled { background-color: #cccccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <div class="header">
+        <div class="no-smoking-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm5.31-3.1L6.1 5.69C7.45 4.63 9.15 4 12 4c4.42 0 8 3.58 8 8 0 1.85-.63 3.55-1.69 4.9z"/>
+            </svg>
+        </div>
+        <h2>บันทึกข้อมูลการตรวจจับ</h2>
+        <p class="subtitle">เขตห้ามสูบบุหรี่ ปลอดบุหรี่เพื่อสุขภาพ</p>
+    </div>
+
+    <form id="dataForm">
+        <div class="form-group">
+            <label for="date">วันที่ (A)</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="time">เวลา (B)</label>
+            <input type="time" id="time" name="time" step="1" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="status">สถานะ (D)</label>
+            <select id="status" name="status" required onchange="toggleOtherInput()">
+                <option value="" disabled selected>-- เลือกสถานะ --</option>
+                <option value="พบการสูบบุหรี่">พบการสูบบุหรี่</option>
+                <option value="ตรวจพบควัน/กลิ่น">ตรวจพบควัน/กลิ่น</option>
+                <option value="ตักเตือนแล้ว">ตักเตือนแล้ว</option>
+                <option value="ปกติ">ปกติ (ไม่พบสิ่งผิดปกติ)</option>
+                <option value="other">อื่นๆ</option>
+            </select>
+
+            <div id="otherContainer" class="other-issue-container">
+                <label for="otherDetail" style="color: #d9534f; margin-bottom: 4px;">ระบุรายละเอียดปัญหา:</label>
+                <textarea id="otherDetail" placeholder="กรอกรายละเอียดปัญหาที่พบ..."></textarea>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn">บันทึกข้อมูล</button>
+    </form>
+</div>
+
+<script>
+    // URL สำหรับส่งข้อมูลไปยัง Google Apps Script
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxERWPTf0hUxU6E5LGzFLseY9BgCa12YO6dTHQ22I69B3noFCmfE_oHkCHylIMs3mpVgw/exec'; 
+
+    const form = document.getElementById('dataForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusSelect = document.getElementById('status');
+    const otherContainer = document.getElementById('otherContainer');
+    const otherDetail = document.getElementById('otherDetail');
+
+    function toggleOtherInput() {
+        if (statusSelect.value === 'other') {
+            otherContainer.style.display = 'block';
+            otherDetail.required = true;
+        } else {
+            otherContainer.style.display = 'none';
+            otherDetail.required = false;
+            otherDetail.value = '';
+        }
+    }
+
+    function setDefaultDateTime() {
+        const now = new Date();
+        document.getElementById('date').valueAsDate = now;
+        const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
+                            now.getMinutes().toString().padStart(2, '0') + ':' + 
+                            now.getSeconds().toString().padStart(2, '0');
+        document.getElementById('time').value = currentTime;
+    }
+
+    setDefaultDateTime();
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'กำลังบันทึก...';
+
+        let statusValue = statusSelect.value;
+        if (statusValue === 'other') {
+            statusValue = 'อื่นๆ: ' + otherDetail.value;
+        }
+
+        const params = new URLSearchParams();
+        params.append('date', document.getElementById('date').value);
+        params.append('time', document.getElementById('time').value);
+        params.append('status', statusValue);
+
+        fetch(scriptURL, { 
+            method: 'POST', 
+            body: params, 
+            mode: 'no-cors' 
+        })
+        .then(() => {
+            alert('บันทึกข้อมูลลง Sheet และแจ้งเตือน LINE เรียบร้อยแล้ว!');
+            form.reset();
+            toggleOtherInput();
+            setDefaultDateTime();
+        })
+        .catch(error => {
+            console.error('Error!', error.message);
+            alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        })
+        .finally(() => {
+            // คืนค่าปุ่มให้กดส่งได้หลายๆ รอบต่อเนื่อง
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'บันทึกข้อมูล';
+        });
+    });
+</script>
+
+</body>
+</html>
